@@ -18,7 +18,7 @@ public class LibraryApiTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task Get_Health_ReturnsOkAndHealthy()
     {
         // TODO 1 : Ajouter le paramètre manquant 
-        var response = await _client.GetAsync("............");
+        var response = await _client.GetAsync("/health");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
@@ -26,21 +26,23 @@ public class LibraryApiTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task Get_AllBooks_ReturnsSuccess()
     {
         // TODO 2 : Ajouter le paramètre manquant 
-        var response = await _client.GetAsync("...............");
+        var response = await _client.GetAsync("/api/books/all");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
     public async Task Get_BookById_ExistingId_ReturnsOkAndBook()
-    {
+    {   //Arange
         var bookToCreate = new Book(0, "DevOps for Beginners", "Kim Wave");
+       //Act
         // TODO 3 : Ajouter le paramètre manquant 
-        var postResponse = await _client.PostAsJsonAsync(".............", bookToCreate);
+        var postResponse = await _client.PostAsJsonAsync("/api/books/create", bookToCreate);
         var createdBook = await postResponse.Content.ReadFromJsonAsync<Book>();
         Assert.NotNull(createdBook);
         var response = await _client.GetAsync($"/api/books/{createdBook.Id}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var fetchedBook = await response.Content.ReadFromJsonAsync<Book>();
+        //Assert
         Assert.NotNull(fetchedBook);
         Assert.Equal(createdBook.Id, fetchedBook.Id);
         Assert.Equal(createdBook.Title, fetchedBook.Title);
@@ -52,7 +54,7 @@ public class LibraryApiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var nonExistingId = 99999;
         // TODO 4 : Ajouter le paramètre manquant 
-        var response = await _client.GetAsync($"...................{nonExistingId}");
+        var response = await _client.GetAsync($"/api/books/{id:int} {nonExistingId}");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -61,7 +63,7 @@ public class LibraryApiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var bookToCreate = new Book(0, "AWS Cloud Essentials", "Kevin Marcus");
         // TODO 5 : Ajouter le paramètre manquant 
-        var response = await _client.PostAsJsonAsync(".................", bookToCreate);
+        var response = await _client.PostAsJsonAsync("/api/books/create", bookToCreate);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
         var createdBook = await response.Content.ReadFromJsonAsync<Book>();
